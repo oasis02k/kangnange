@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Noto_Sans_KR } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 import FloatingButtons from "./components/FloatingButtons";
 
@@ -66,6 +67,15 @@ export default function RootLayout({
       <body className="min-h-full">
         {children}
         <FloatingButtons />
+        <Script src="https://www.googletagmanager.com/gtag/js?id=G-RX47GCZSRX" strategy="afterInteractive" />
+        <Script id="gtag-init" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'G-RX47GCZSRX');
+          `}
+        </Script>
       </body>
     </html>
   );
