@@ -4,6 +4,8 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import gsap from "gsap";
 
 const INTERVAL_MS = 2800;
+const DESKTOP_BREAKPOINT = 1024;
+const DESKTOP_COLS = 3;
 
 const REVIEWS = [
   {
@@ -26,6 +28,13 @@ const REVIEWS = [
     mobileBody: "심미보철을 위해 찾게 된 기공소입니다.\n처음 거래했을 때 느꼈던 성실함과 책임감을\n지금까지도 변함없이 지켜오고 있습니다.\n작은 디테일까지 놓치지 않고 정성껏 보철물을\n제작해 주며, 임상에서의 요구를 잘 이해하고 소통이\n원활해 더욱 믿고 맡길 수 있습니다.",
     businessName: "소나무치과",
     name: "김상준",
+  },
+  {
+    title: '"좋은 보철물은 체어사이드와 기공소의\n긴밀한 소통에서 만들어집니다."',
+    body: "개원 5년차, 열 군데가 넘는 기공소와 거래했지만 강냉이닷컴은 그 어떤 기공소도 못 따라가는 강점이 있습니다. 바로 소통입니다. 늘 요구사항을 면밀히 들어주시고 피드백을 먼저 요청해주신 덕분에 요즘은 체어에서 조정이 크게 필요하지 않아 너무 편안합니다.",
+    mobileBody: "개원 5년차, 열 군데가 넘는 기공소와 거래했지만\n강냉이닷컴은 그 어떤 기공소도 못 따라가는\n강점이 있습니다. 바로 소통입니다.\n늘 요구사항을 면밀히 들어주시고 피드백을 먼저\n요청해주신 덕분에 요즘은 체어에서 조정이 크게\n필요하지 않아 너무 편안합니다.",
+    businessName: "온당치과의원",
+    name: "김영우 원장",
   },
 ];
 
@@ -71,26 +80,53 @@ function ReviewCard({ review }: { review: (typeof REVIEWS)[number] }) {
 
 export default function SectionTestimonial() {
   const [active, setActive] = useState(0);
+  const [cols, setCols] = useState(1);
+  const colsRef = useRef(1);
   const containerRef = useRef<HTMLDivElement>(null);
-  const trackRef     = useRef<HTMLDivElement>(null);
-  const cardRef      = useRef<HTMLDivElement>(null);
-  const touchStartX  = useRef(0);
-  const isPaused     = useRef(false);
-  const intervalRef  = useRef<ReturnType<typeof setInterval> | null>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const touchStartX = useRef(0);
+  const mouseStartX = useRef(0);
+  const isDragging = useRef(false);
+  const isPaused = useRef(false);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const gap = () => window.innerWidth >= 810 ? 24 : 16;
 
   const slideWidth = () => {
     if (!cardRef.current) return 0;
-    const gap = window.innerWidth >= 810 ? 24 : 16;
-    return cardRef.current.offsetWidth + gap;
+    return cardRef.current.offsetWidth + gap();
   };
 
+  const updateCols = useCallback(() => {
+    const c = window.innerWidth >= DESKTOP_BREAKPOINT ? DESKTOP_COLS : 1;
+    colsRef.current = c;
+    setCols(c);
+    const max = REVIEWS.length - c;
+    setActive(prev => {
+      if (prev > max) {
+        gsap.set(trackRef.current, { x: -max * slideWidth() });
+        return max;
+      }
+      return prev;
+    });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    updateCols();
+    window.addEventListener("resize", updateCols);
+    return () => window.removeEventListener("resize", updateCols);
+  }, [updateCols]);
+
   const snapTo = useCallback((index: number) => {
+    const max = REVIEWS.length - colsRef.current;
+    const clamped = Math.max(0, Math.min(index, max));
     gsap.to(trackRef.current, {
-      x: -index * slideWidth(),
+      x: -clamped * slideWidth(),
       duration: 0.45,
       ease: "power3.inOut",
     });
-    setActive(index);
+    setActive(clamped);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const startAutoPlay = useCallback(() => {
@@ -98,7 +134,8 @@ export default function SectionTestimonial() {
     intervalRef.current = setInterval(() => {
       if (!isPaused.current) {
         setActive(prev => {
-          const next = (prev + 1) % REVIEWS.length;
+          const max = REVIEWS.length - colsRef.current;
+          const next = prev >= max ? 0 : prev + 1;
           gsap.to(trackRef.current, {
             x: -next * slideWidth(),
             duration: 0.5,
@@ -120,20 +157,44 @@ export default function SectionTestimonial() {
     isPaused.current = true;
     gsap.killTweensOf(trackRef.current);
   };
-
   const onTouchMove = (e: React.TouchEvent) => {
     const dx = e.touches[0].clientX - touchStartX.current;
     gsap.set(trackRef.current, { x: -active * slideWidth() + dx });
   };
-
   const onTouchEnd = (e: React.TouchEvent) => {
     const dx = e.changedTouches[0].clientX - touchStartX.current;
+    const max = REVIEWS.length - colsRef.current;
     isPaused.current = false;
-    if (dx < -50) snapTo(Math.min(active + 1, REVIEWS.length - 1));
+    if (dx < -50) snapTo(Math.min(active + 1, max));
     else if (dx > 50) snapTo(Math.max(active - 1, 0));
     else snapTo(active);
     startAutoPlay();
   };
+
+  const onMouseDown = (e: React.MouseEvent) => {
+    mouseStartX.current = e.clientX;
+    isDragging.current = true;
+    isPaused.current = true;
+    gsap.killTweensOf(trackRef.current);
+  };
+  const onMouseMove = (e: React.MouseEvent) => {
+    if (!isDragging.current) return;
+    const dx = e.clientX - mouseStartX.current;
+    gsap.set(trackRef.current, { x: -active * slideWidth() + dx });
+  };
+  const endMouseDrag = (e: React.MouseEvent) => {
+    if (!isDragging.current) return;
+    isDragging.current = false;
+    isPaused.current = false;
+    const dx = e.clientX - mouseStartX.current;
+    const max = REVIEWS.length - colsRef.current;
+    if (dx < -50) snapTo(Math.min(active + 1, max));
+    else if (dx > 50) snapTo(Math.max(active - 1, 0));
+    else snapTo(active);
+    startAutoPlay();
+  };
+
+  const dotCount = REVIEWS.length - cols + 1;
 
   return (
     <section className="bg-[#f5f5f5] py-8 tablet:py-24 px-5 tablet:px-8">
@@ -149,28 +210,25 @@ export default function SectionTestimonial() {
           </p>
         </div>
 
-        {/* Desktop: row of cards */}
-        <div className="hidden lg:flex items-stretch gap-6 w-full">
-          {REVIEWS.map((review) => (
-            <ReviewCard key={review.name} review={review} />
-          ))}
-        </div>
-
-        {/* Mobile + Tablet: swipeable slider */}
-        <div className="lg:hidden w-full flex flex-col gap-4">
+        {/* Slider — all breakpoints */}
+        <div className="w-full flex flex-col gap-4">
           <div
             ref={containerRef}
-            className="w-full overflow-hidden"
+            className="w-full overflow-hidden cursor-grab active:cursor-grabbing select-none"
             onTouchStart={onTouchStart}
             onTouchMove={onTouchMove}
             onTouchEnd={onTouchEnd}
+            onMouseDown={onMouseDown}
+            onMouseMove={onMouseMove}
+            onMouseUp={endMouseDrag}
+            onMouseLeave={endMouseDrag}
           >
             <div ref={trackRef} className="flex items-stretch gap-4 tablet:gap-6">
               {REVIEWS.map((review, i) => (
                 <div
                   key={review.name}
                   ref={i === 0 ? cardRef : undefined}
-                  className="grow-0 shrink-0 basis-full max-w-[446px] flex flex-col"
+                  className="grow-0 shrink-0 basis-full lg:basis-auto lg:w-[calc((100%-48px)/3)] flex flex-col"
                 >
                   <ReviewCard review={review} />
                 </div>
@@ -180,7 +238,7 @@ export default function SectionTestimonial() {
 
           {/* Dot indicators */}
           <div className="flex justify-center items-center gap-2">
-            {REVIEWS.map((_, i) => (
+            {Array.from({ length: dotCount }).map((_, i) => (
               <button
                 key={i}
                 onClick={() => snapTo(i)}
