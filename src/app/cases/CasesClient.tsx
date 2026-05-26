@@ -116,7 +116,7 @@ export default function CasesClient({ cases }: { cases: SanityCase[] }) {
               <div className="flex justify-center pt-2">
                 <button
                   onClick={() => setVisibleCount((v) => v + PAGE_SIZE)}
-                  className="h-12 px-8 rounded-xl border border-[rgba(28,28,25,0.12)] bg-white font-sans font-medium text-base text-[#1c1c19] tracking-[-0.02em] hover:border-[rgba(28,28,25,0.4)] transition-colors cursor-pointer"
+                  className="w-full md:w-auto h-12 px-8 rounded-xl border border-[rgba(28,28,25,0.12)] bg-white font-sans font-medium text-base text-[#1c1c19] tracking-[-0.02em] hover:border-[rgba(28,28,25,0.4)] transition-colors cursor-pointer"
                 >
                   더보기
                 </button>
