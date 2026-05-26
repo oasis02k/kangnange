@@ -214,7 +214,7 @@ export default function SectionTestimonial() {
         <div className="w-full flex flex-col gap-4">
           <div
             ref={containerRef}
-            className="w-full overflow-hidden cursor-grab active:cursor-grabbing select-none"
+            className="w-full max-w-[446px] lg:max-w-none mx-auto overflow-hidden cursor-grab active:cursor-grabbing select-none"
             onTouchStart={onTouchStart}
             onTouchMove={onTouchMove}
             onTouchEnd={onTouchEnd}
