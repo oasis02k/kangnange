@@ -17,8 +17,26 @@ export const caseType = defineType({
       name: "slug",
       title: "슬러그",
       type: "slug",
-      options: { source: "title" },
-      validation: (rule) => rule.required(),
+      options: {
+        source: "title",
+        slugify: (input) =>
+          input
+            .trim()
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-+|-+$/g, ""),
+      },
+      validation: (rule) =>
+        rule.required().custom((slug) => {
+          if (!slug?.current) return "필수 항목입니다";
+          if (slug.current !== slug.current.trim()) {
+            return "슬러그 앞뒤에 공백이 있습니다";
+          }
+          if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug.current)) {
+            return "소문자 영문, 숫자, 하이픈(-)만 사용할 수 있습니다 (예: laminate-case)";
+          }
+          return true;
+        }),
     }),
     defineField({
       name: "category",
