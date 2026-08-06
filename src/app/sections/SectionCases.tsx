@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useLayoutEffect } from "react";
+import { useRef, useEffect } from "react";
 import gsap from "gsap";
 
 const CASES = [
@@ -40,7 +40,7 @@ function CaseCard({
   const dividerRef   = useRef<HTMLDivElement>(null);
   const isDragging   = useRef(false);
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     gsap.set(afterImgRef.current,  { clipPath: "inset(0 50% 0 0)" });
     gsap.set(dividerRef.current,   { xPercent: -50, left: "50%" });
   }, []);

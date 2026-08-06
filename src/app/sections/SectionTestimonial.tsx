@@ -91,7 +91,7 @@ export default function SectionTestimonial() {
   const isPaused = useRef(false);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  const gap = () => window.innerWidth >= 810 ? 24 : 16;
+  const gap = () => typeof window !== "undefined" ? (window.innerWidth >= 810 ? 24 : 16) : 16;
 
   const slideWidth = () => {
     if (!cardRef.current) return 0;
@@ -99,6 +99,7 @@ export default function SectionTestimonial() {
   };
 
   const updateCols = useCallback(() => {
+    if (typeof window === "undefined") return;
     const c = window.innerWidth >= DESKTOP_BREAKPOINT ? DESKTOP_COLS : 1;
     colsRef.current = c;
     setCols(c);

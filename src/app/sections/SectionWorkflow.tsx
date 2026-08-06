@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useLayoutEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import gsap from "gsap";
 
 const STEPS = [
@@ -88,8 +88,8 @@ export default function SectionWorkflow() {
     return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
   }, [startAutoPlay]);
 
-  /* ── desktop: set initial padding/radius before first paint ── */
-  useLayoutEffect(() => {
+  /* ── desktop: set initial padding/radius ── */
+  useEffect(() => {
     STEPS.forEach((_, i) => {
       const wrapper = imgWrapperRefs.current[i];
       const inner   = imgInnerRefs.current[i];
