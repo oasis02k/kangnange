@@ -20,8 +20,21 @@ const EQUIPMENT = [
     title: "3D PRINTERS",
     description: "고해상도 레진 3D 프린터로 모델, 서지컬 가이드, 임시 보철물을 정밀 출력합니다.",
     images: [
-      { src: "/equipment/3d-printer1.png", alt: "3D Printer 1", label: "SprintRay Pro 95" },
-      { src: "/equipment/3d-printer2.png", alt: "3D Printer 2", label: "SprintRay Pro 55" },
+      { src: "/equipment/3d-printer1.png", alt: "CYBERMED PREMIUM 4K", label: "CYBERMED PREMIUM 4K" },
+    ],
+  },
+  {
+    title: "3D PRINTERS",
+    description: "고해상도 레진 3D 프린터로 모델, 서지컬 가이드, 임시 보철물을 정밀 출력합니다.",
+    images: [
+      { src: "/equipment/3d-printer2.png", alt: "ANYCUBIC MONO 4", label: "ANYCUBIC MONO 4" },
+    ],
+  },
+  {
+    title: "3D PRINTERS",
+    description: "고해상도 레진 3D 프린터로 모델, 서지컬 가이드, 임시 보철물을 정밀 출력합니다.",
+    images: [
+      { src: "/equipment/3d-printer3.png", alt: "Phrozen SONIC MINI 8K", label: "Phrozen SONIC MINI 8K" },
     ],
   },
   {
@@ -130,9 +143,9 @@ export default function SectionEquipment() {
             onTouchEnd={onTouchEnd}
           >
             <div ref={trackRef} className="flex">
-              {EQUIPMENT.map((item) => (
+              {EQUIPMENT.map((item, idx) => (
                 <div
-                  key={item.title}
+                  key={idx}
                   className="min-w-full flex flex-col gap-6 tablet:flex-row tablet:items-center tablet:justify-between tablet:gap-12 lg:h-[475px]"
                 >
                   {/* Text */}
